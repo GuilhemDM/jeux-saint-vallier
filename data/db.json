@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "publieLe": "2026-11-20T01:55:01.511Z",
+  "publieLe": "2026-11-23T04:56:17.875Z",
   "joueurs": [
     {
       "id": "j-sfc85pub7t7",
@@ -63,6 +63,14 @@
     {
       "id": "g-h3wdpaaduz2",
       "nom": "Hister Playlists Perso"
+    },
+    {
+      "id": "g-mgz0953k0t9",
+      "nom": "Dame de pique"
+    },
+    {
+      "id": "g-a38ggdbkdyk",
+      "nom": "L’ascenseur"
     }
   ],
   "parties": [
@@ -395,6 +403,59 @@
       ],
       "gagnantIds": [
         "j-q137kqocrhx"
+      ]
+    },
+    {
+      "id": "p-y7oodeile70",
+      "date": "2026-11-23",
+      "jeuId": "g-mgz0953k0t9",
+      "joueurIds": [
+        "j-5pxwzlgbqjv",
+        "j-cu9h92nczcc",
+        "j-q137kqocrhx",
+        "j-sfc85pub7t7"
+      ],
+      "classement": [
+        [
+          "j-5pxwzlgbqjv"
+        ],
+        [
+          "j-cu9h92nczcc"
+        ],
+        [
+          "j-q137kqocrhx"
+        ],
+        [
+          "j-sfc85pub7t7"
+        ]
+      ],
+      "gagnantIds": [
+        "j-5pxwzlgbqjv"
+      ]
+    },
+    {
+      "id": "p-4g8r6c9lzw4",
+      "date": "2026-11-23",
+      "jeuId": "g-a38ggdbkdyk",
+      "joueurIds": [
+        "j-q137kqocrhx",
+        "j-5pxwzlgbqjv",
+        "j-cu9h92nczcc",
+        "j-sfc85pub7t7"
+      ],
+      "classement": [
+        [
+          "j-q137kqocrhx",
+          "j-5pxwzlgbqjv"
+        ],
+        [
+          "j-cu9h92nczcc",
+          "j-sfc85pub7t7"
+        ]
+      ],
+      "gagnantIds": [
+        "j-q137kqocrhx",
+        "j-5pxwzlgbqjv"
       ]
     }
   ],

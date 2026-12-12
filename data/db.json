@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "publieLe": "2026-12-01T23:04:37.860Z",
+  "publieLe": "2026-12-12T15:09:39.657Z",
   "joueurs": [
     {
       "id": "j-sfc85pub7t7",
@@ -41,6 +41,10 @@
     {
       "id": "j-gzp39mixvkz",
       "nom": "Gabriel"
+    },
+    {
+      "id": "j-1jg9zsir44h",
+      "nom": "Hadrien"
     }
   ],
   "jeux": [
@@ -83,6 +87,10 @@
     {
       "id": "g-vjwtsecvy8h",
       "nom": "Heroes of Barcadia"
+    },
+    {
+      "id": "g-fkgl5drrh3d",
+      "nom": "5 dés"
     }
   ],
   "parties": [
@@ -516,6 +524,69 @@
       ],
       "gagnantIds": [
         "j-axq5hi8w5y4"
+      ]
+    },
+    {
+      "id": "p-kse8us6tfx3",
+      "date": "2026-12-11",
+      "jeuId": "g-fkgl5drrh3d",
+      "joueurIds": [
+        "j-8z9wv6eec07",
+        "j-5pxwzlgbqjv",
+        "j-ip7kg18bicb",
+        "j-sfc85pub7t7",
+        "j-1jg9zsir44h",
+        "j-axq5hi8w5y4"
+      ],
+      "classement": [
+        [
+          "j-8z9wv6eec07",
+          "j-5pxwzlgbqjv"
+        ],
+        [
+          "j-ip7kg18bicb"
+        ],
+        [
+          "j-sfc85pub7t7"
+        ],
+        [
+          "j-1jg9zsir44h"
+        ],
+        [
+          "j-axq5hi8w5y4"
+        ]
+      ],
+      "gagnantIds": [
+        "j-8z9wv6eec07",
+        "j-5pxwzlgbqjv"
+      ]
+    },
+    {
+      "id": "p-lpri6wevmmr",
+      "date": "2026-12-11",
+      "jeuId": "g-vjwtsecvy8h",
+      "joueurIds": [
+        "j-5pxwzlgbqjv",
+        "j-1jg9zsir44h",
+        "j-ip7kg18bicb",
+        "j-axq5hi8w5y4",
+        "j-sfc85pub7t7",
+        "j-8z9wv6eec07"
+      ],
+      "classement": [
+        [
+          "j-5pxwzlgbqjv"
+        ],
+        [
+          "j-1jg9zsir44h",
+          "j-ip7kg18bicb",
+          "j-axq5hi8w5y4",
+          "j-sfc85pub7t7",
+          "j-8z9wv6eec07"
+        ]
+      ],
+      "gagnantIds": [
+        "j-5pxwzlgbqjv"
       ]
     }
   ],

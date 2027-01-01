@@ -1,5 +1,10 @@
 // Données de la ligue : fichier publié dans le dépôt + copie de travail locale.
+import { TIERS_RE, dateDeDive } from './krillion.js';
+
 const LOCAL_KEY = 'jsv:db';
+// Date (publieLe) de la dernière version connue pour être dans le dépôt : sert
+// à détecter une publication faite entre-temps depuis un autre appareil.
+const BASE_KEY = 'jsv:base';
 const PUBLISHED_URL = new URL('../data/db.json', import.meta.url).href;
 
 export const MAX_JOUEURS = 15;
@@ -19,7 +24,7 @@ export function surEchecSauvegarde(fn) {
 }
 
 function vide() {
-  return { version: 1, publieLe: '1970-01-01T00:00:00.000Z', joueurs: [], jeux: [], parties: [], cimetiere: [] };
+  return { version: 1, publieLe: '1970-01-01T00:00:00.000Z', joueurs: [], jeux: [], parties: [], cimetiere: [], krillion: [] };
 }
 
 // Une photo est soit une image compressée intégrée (data:image/…), soit un
@@ -85,6 +90,21 @@ function normalise(raw) {
       photo: photoValide(a.photo),
     }))
     .filter((a) => joueurIds.has(a.joueurId) && a.objet);
+  // Krillion : une saisie par joueur et par plongée quotidienne (la dernière
+  // l'emporte en cas de doublon). tiers = 7 lettres, une par question.
+  const krill = new Map();
+  for (const k of Array.isArray(d.krillion) ? d.krillion : []) {
+    const dive = Number(k.dive);
+    const e = {
+      id: String(k.id),
+      joueurId: String(k.joueurId),
+      dive,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(k.date)) ? String(k.date) : dive > 0 ? dateDeDive(dive) : '',
+      tiers: String(k.tiers || ''),
+    };
+    if (joueurIds.has(e.joueurId) && Number.isInteger(dive) && dive > 0 && TIERS_RE.test(e.tiers)) krill.set(`${e.joueurId}|${dive}`, e);
+  }
+  d.krillion = [...krill.values()].sort((a, b) => a.dive - b.dive || a.joueurId.localeCompare(b.joueurId));
   return d;
 }
 
@@ -108,7 +128,22 @@ export async function init() {
   }
   const localPlusRecent = local && new Date(local.publieLe) > new Date(published.publieLe);
   db = localPlusRecent ? local : published;
+  if (new Date(published.publieLe) > new Date(basePubliee())) fixerBase(published.publieLe);
   return db;
+}
+
+export function basePubliee() {
+  try {
+    return localStorage.getItem(BASE_KEY) || '1970-01-01T00:00:00.000Z';
+  } catch {
+    return '1970-01-01T00:00:00.000Z';
+  }
+}
+
+function fixerBase(iso) {
+  try {
+    localStorage.setItem(BASE_KEY, iso);
+  } catch { /* sans conséquence : la détection de conflit sera seulement plus prudente */ }
 }
 
 export function get() {
@@ -116,7 +151,10 @@ export function get() {
 }
 
 export function aDesChangementsLocaux() {
-  return !!db && !!published && db.publieLe !== published.publieLe;
+  // Après une publication directe, GitHub Pages peut servir l'ancien fichier
+  // pendant une minute : la version qu'on vient de publier ne compte pas comme
+  // un changement en attente.
+  return !!db && !!published && db.publieLe !== published.publieLe && db.publieLe !== basePubliee();
 }
 
 export function subscribe(fn) {
@@ -146,7 +184,24 @@ export function revenirAuPublie() {
 }
 
 export function exporter() {
-  return JSON.stringify({ ...db, publieLe: new Date().toISOString() }, null, 2);
+  return exporterPourPublication().json;
+}
+
+export function exporterPourPublication() {
+  const publieLe = new Date().toISOString();
+  return { publieLe, json: JSON.stringify({ ...db, publieLe }, null, 2) };
+}
+
+// Appelé après une publication directe réussie : la copie locale devient la
+// version publiée.
+export function marquerPublie(publieLe) {
+  db.publieLe = publieLe;
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+  } catch { /* la version est publiée de toute façon */ }
+  published = normalise(JSON.parse(JSON.stringify(db)));
+  fixerBase(publieLe);
+  listeners.forEach((fn) => fn(db));
 }
 
 export function importer(texte) {
@@ -238,6 +293,11 @@ export function supprimerJoueur(id) {
   if (n > 0)
     throw new Error(
       `${nomJoueur(id)} figure dans ${n} partie${n > 1 ? 's' : ''}. Retirez-le de ces parties avant de le supprimer.`
+    );
+  const k = db.krillion.filter((x) => x.joueurId === id).length;
+  if (k > 0)
+    throw new Error(
+      `${nomJoueur(id)} a ${k} plongée${k > 1 ? 's' : ''} Krillion enregistrée${k > 1 ? 's' : ''}. Supprimez-les avant de le supprimer.`
     );
   const c = db.cimetiere.filter((a) => a.joueurId === id).length;
   if (c > 0)
@@ -362,5 +422,39 @@ export function modifierAvis(id, a) {
 
 export function supprimerAvis(id) {
   db.cimetiere = db.cimetiere.filter((c) => c.id !== id);
+  commit();
+}
+
+/* ------------------------------------------------------------ Krillion */
+
+export function saisiesKrillion() {
+  return db.krillion;
+}
+
+export function saisieKrillion(joueurId, dive) {
+  return db.krillion.find((k) => k.joueurId === joueurId && k.dive === dive) || null;
+}
+
+// Enregistre un lot de résultats { joueurId, dive, tiers } en une seule fois :
+// une saisie existante pour le même joueur et la même plongée est remplacée.
+export function enregistrerKrillion(lot) {
+  const propres = lot.map((x) => {
+    const dive = Number(x.dive);
+    if (!joueur(x.joueurId)) throw new Error('Joueur inconnu.');
+    if (!Number.isInteger(dive) || dive < 1) throw new Error('Numéro de plongée invalide.');
+    if (!TIERS_RE.test(x.tiers || '')) throw new Error(`${nomJoueur(x.joueurId)} : il faut les 7 réponses.`);
+    return { joueurId: x.joueurId, dive, tiers: x.tiers };
+  });
+  for (const x of propres) {
+    const ex = saisieKrillion(x.joueurId, x.dive);
+    if (ex) ex.tiers = x.tiers;
+    else db.krillion.push({ id: uid('k'), joueurId: x.joueurId, dive: x.dive, date: dateDeDive(x.dive), tiers: x.tiers });
+  }
+  db.krillion.sort((a, b) => a.dive - b.dive || a.joueurId.localeCompare(b.joueurId));
+  commit();
+}
+
+export function supprimerKrillion(id) {
+  db.krillion = db.krillion.filter((k) => k.id !== id);
   commit();
 }

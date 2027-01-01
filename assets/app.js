@@ -7,6 +7,7 @@ import * as vueStats from './vue-stats.js';
 import * as vueParties from './vue-parties.js';
 import * as vueData from './vue-data.js';
 import * as vueCimetiere from './vue-cimetiere.js';
+import * as vueKrillion from './vue-krillion.js';
 
 theme.init();
 
@@ -28,6 +29,7 @@ const SECTIONS = {
   menu: { nom: 'Saint-Vallier', sousTitre: "l'appartement" },
   jeux: { nom: 'Jeux de société', sousTitre: 'de Saint-Vallier' },
   cimetiere: { nom: 'Le cimetière', sousTitre: 'de Saint-Vallier' },
+  krillion: { nom: 'Krillion', sousTitre: 'les abysses de Saint-Vallier' },
 };
 
 const ROUTES = {
@@ -37,6 +39,8 @@ const ROUTES = {
   '#/data': { titre: 'Données', section: 'jeux', vue: vueData, admin: true },
   '#/cimetiere': { titre: 'Avis de décès', section: 'cimetiere', vue: vueCimetiere.avis, admin: false },
   '#/cimetiere/registre': { titre: 'Registre', section: 'cimetiere', vue: vueCimetiere.registre, admin: true },
+  '#/krillion': { titre: 'Statistiques', section: 'krillion', vue: vueKrillion.stats, admin: false },
+  '#/krillion/saisie': { titre: 'Saisie', section: 'krillion', vue: vueKrillion.saisie, admin: true },
 };
 
 const entreeSection = (section) => Object.keys(ROUTES).find((h) => ROUTES[h].section === section);

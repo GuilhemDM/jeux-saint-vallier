@@ -1,5 +1,7 @@
 import * as store from './store.js';
 import { esc, el, modale, confirmer, toast, alerte, telecharger } from './ui.js';
+import * as github from './github.js';
+import { publierSurGitHub, configurerGitHub } from './publication.js';
 
 export function rendre(hote) {
   hote.innerHTML = '';
@@ -127,8 +129,21 @@ function publier() {
   // d'une certaine taille on n'affiche plus le texte (trop lourd à rendre).
   const lourd = json.length > 150000;
   const ko = Math.round(new Blob([json]).size / 1024);
+  const direct = github.estConfigure();
   const corps = el(`<div class="pickers">
-    <p class="note">Vos ajouts sont enregistrés dans ce navigateur. Pour que les invités les voient,
+    <section class="publi-direct">
+      <strong>Publication directe</strong>
+      <p class="note">${
+        direct
+          ? `Met à jour <code>data/db.json</code> dans ${esc(github.config().owner)}/${esc(github.config().repo)} en un clic.`
+          : 'Publiez en un clic depuis le site, sans télécharger ni committer le fichier. Se configure une fois par navigateur.'
+      }</p>
+      <div class="publi-actions">
+        <button type="button" class="btn brass" data-direct>${direct ? 'Publier sur GitHub' : 'Configurer la publication directe'}</button>
+        ${direct ? '<button type="button" class="btn ghost sm" data-reglages>Paramètres</button>' : ''}
+      </div>
+    </section>
+    <p class="note">Ou à la main : vos ajouts sont enregistrés dans ce navigateur. Pour que les invités les voient,
       remplacez <code>data/db.json</code> dans le dépôt GitHub par ce fichier.</p>
     ${
       lourd
@@ -140,7 +155,20 @@ function publier() {
     <p class="note" data-etat></p>
   </div>`);
   const etat = corps.querySelector('[data-etat]');
-  modale({
+  let fenetre = null;
+  corps.querySelector('[data-direct]').addEventListener('click', async (e) => {
+    const bouton = e.currentTarget;
+    bouton.disabled = true;
+    try {
+      if (await publierSurGitHub({ etat: (t) => (etat.textContent = t) })) fenetre?.fermer();
+    } catch (err) {
+      etat.textContent = err.message;
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+  corps.querySelector('[data-reglages]')?.addEventListener('click', () => configurerGitHub());
+  fenetre = modale({
     titre: 'Publier les données',
     corps,
     actions: [
@@ -164,7 +192,7 @@ function publier() {
       },
       {
         libelle: 'Télécharger db.json',
-        classe: 'brass',
+        classe: direct ? 'ghost' : 'brass',
         action: () => {
           telecharger('db.json', json);
           etat.textContent = 'Fichier téléchargé. Remplacez data/db.json dans le dépôt, puis validez.';
